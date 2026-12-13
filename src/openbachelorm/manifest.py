@@ -406,10 +406,17 @@ class ManifestMerger:
         self.merger_tree_root = new_dir_node(MERGER_TREE_ROOT_NAME)
         self.merger_bundle_dict: dict[str, MergerBundle] = {}
 
-    def recursive_add_bundle(self, bundle: ManifestBundle, bundle_name: str = ""):
-        if not bundle_name:
-            bundle_name = bundle.name
+    def convert_src_mangled_bundle_name(self, bundle: ManifestBundle) -> str:
+        bundle_name = bundle.name
+        if bundle_name in bundle.manifest.resource.mangled_to_orig_ab_name:
+            bundle_name = bundle.manifest.resource.mangled_to_orig_ab_name[bundle_name]
 
+        if bundle_name in self.target_res.orig_to_mangled_ab_name:
+            bundle_name = self.target_res.orig_to_mangled_ab_name[bundle_name]
+
+        return bundle_name
+
+    def recursive_add_bundle(self, bundle: ManifestBundle, bundle_name: str):
         if bundle_name in self.target_res_manager.bundle_dict:
             return
 
@@ -420,17 +427,20 @@ class ManifestMerger:
             bundle=bundle,
         )
 
+        child_lst = []
+
         for dep_on in bundle.dep_on_lst:
             if is_anon_bundle(dep_on):
                 continue
-            merger_bundle.dep_bundle_name_lst.append(dep_on.name)
+            dep_on_name = self.convert_src_mangled_bundle_name(dep_on)
+            merger_bundle.dep_bundle_name_lst.append(dep_on_name)
+
+            child_lst.append((dep_on, dep_on_name))
 
         self.merger_bundle_dict[bundle_name] = merger_bundle
 
-        for dep_on in bundle.dep_on_lst:
-            if is_anon_bundle(dep_on):
-                continue
-            self.recursive_add_bundle(dep_on)
+        for dep_on, dep_on_name in child_lst:
+            self.recursive_add_bundle(dep_on, dep_on_name)
 
     def merge_single_src_res(self, src_res_manager: ManifestManager):
         self.target_res.ensure_orig_mangled_ab_name_map()
@@ -451,7 +461,7 @@ class ManifestMerger:
             if not is_merger_tree_path_allowed(path):
                 continue
 
-            bundle_name = node.asset.bundle.name
+            bundle_name = self.convert_src_mangled_bundle_name(node.asset.bundle)
 
             # hardcode for now
             if bundle_name == "gamedata/levels/activities.ab":
