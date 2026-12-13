@@ -240,9 +240,17 @@ def get_random_int32():
     return random.randint(MIN_INT32, MAX_INT32)
 
 
+def log_special_anon_bundle(res_ver: str, name_set: set[str]):
+    (Path(TMP_DIRPATH) / f"special_anon_bundle_{res_ver}.txt").write_text(
+        "\n".join(sorted(name_set))
+    )
+
+
 def merge_special_anon_bundle(
     dst_env: Environment,
     src_env_lst: list[Environment],
+    dst_res_ver: str,
+    src_res_ver_lst: list[str],
 ):
     dst_serialized_file = get_special_anon_bundle_serialized_file(dst_env)
 
@@ -260,18 +268,30 @@ def merge_special_anon_bundle(
 
         dst_name_set.add(data.m_Name)
 
-    for src_serialized_file in src_serialized_file_lst:
+    log_special_anon_bundle(dst_res_ver, dst_name_set)
+
+    delta_name_map: dict[str, str] = {}
+
+    for src_serialized_file, src_res_ver in zip(
+        src_serialized_file_lst, src_res_ver_lst
+    ):
+        src_name_set: set[str] = set()
+
         for i, obj in src_serialized_file.objects.items():
             if obj.type.name != "MonoScript":
                 continue
 
             data = obj.read()
 
+            src_name_set.add(data.m_Name)
+
             if data.m_Name in dst_name_set:
                 continue
 
             if data.m_Name.startswith("StageMixStoryRetro"):
                 continue
+
+            delta_name_map[data.m_Name] = src_res_ver
 
             while i in dst_serialized_file.objects:
                 i = get_random_int32()
@@ -280,7 +300,13 @@ def merge_special_anon_bundle(
 
             dst_name_set.add(data.m_Name)
 
+        log_special_anon_bundle(src_res_ver, src_name_set)
+
     dst_serialized_file.objects = dict(sorted(dst_serialized_file.objects.items()))
+
+    (Path(TMP_DIRPATH) / f"special_anon_bundle_{dst_res_ver}_delta.json").write_text(
+        json.dumps(delta_name_map, indent=4)
+    )
 
 
 ACT_ASSET_MAP_AB_NAME_PREFIX = "config/common."
@@ -531,6 +557,7 @@ class ManifestMerger:
         self.target_res.mark_modified_asset(target_special_anon_bundle.name)
 
         src_env_lst = []
+        src_res_ver_lst = []
 
         for src_res_manager in self.src_res_manager_lst:
             src_special_anon_bundle = get_special_anon_bundle(src_res_manager)
@@ -538,8 +565,11 @@ class ManifestMerger:
             src_env = src_res_manager.resource.load_asset(src_special_anon_bundle.name)
 
             src_env_lst.append(src_env)
+            src_res_ver_lst.append(src_res_manager.resource.res_version)
 
-        merge_special_anon_bundle(target_env, src_env_lst)
+        merge_special_anon_bundle(
+            target_env, src_env_lst, self.target_res.res_version, src_res_ver_lst
+        )
 
     def merge_act_asset_map(self):
         target_act_asset_map = get_act_asset_map(self.target_res)
