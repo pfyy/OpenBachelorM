@@ -234,6 +234,15 @@ class Resource:
 
         raise KeyError(f"{asset_name_prefix} not found")
 
+    def get_ab_name_by_prefix(self, ab_name_prefix: str) -> str:
+        for ab_info in self.hot_update_list["abInfos"]:
+            ab_name = ab_info["name"]
+
+            if ab_name.startswith(ab_name_prefix):
+                return ab_name
+
+        raise KeyError(f"{ab_name_prefix} not found")
+
     def load_asset(self, ab_name: str):
         if ab_name in self.asset_dict:
             return self.asset_dict[ab_name]

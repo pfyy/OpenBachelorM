@@ -222,7 +222,9 @@ class ManifestManager:
 
 
 def get_special_anon_bundle(mgr: ManifestManager) -> ManifestBundle:
-    return mgr.bundle_dict["arts/clue_hub.ab"].dep_on_lst[0]
+    ab_name = mgr.resource.get_ab_name_by_prefix("arts/clue_hub.")
+
+    return mgr.bundle_dict[ab_name].dep_on_lst[0]
 
 
 def get_special_anon_bundle_serialized_file(env: Environment):
@@ -281,14 +283,19 @@ def merge_special_anon_bundle(
     dst_serialized_file.objects = dict(sorted(dst_serialized_file.objects.items()))
 
 
-ACT_ASSET_MAP_AB_NAME = "config/common.ab"
+ACT_ASSET_MAP_AB_NAME_PREFIX = "config/common."
+
+
+def get_act_asset_map_ab_name(res: Resource):
+    return res.get_ab_name_by_prefix(ACT_ASSET_MAP_AB_NAME_PREFIX)
 
 
 def get_act_asset_map(res: Resource):
     if Version(res.client_version) <= Version("1.9.62"):
         asset_env = res.load_asset("config/act_asset_map.ab")
     else:
-        asset_env = res.load_asset(ACT_ASSET_MAP_AB_NAME)
+        act_asset_map_ab_name = get_act_asset_map_ab_name(res)
+        asset_env = res.load_asset(act_asset_map_ab_name)
 
     for obj in asset_env.objects:
         if obj.type.name != "TextAsset":
@@ -524,7 +531,8 @@ class ManifestMerger:
     def merge_act_asset_map(self):
         target_act_asset_map = get_act_asset_map(self.target_res)
 
-        self.target_res.mark_modified_asset(ACT_ASSET_MAP_AB_NAME)
+        act_asset_map_ab_name = get_act_asset_map_ab_name(self.target_res)
+        self.target_res.mark_modified_asset(act_asset_map_ab_name)
 
         src_act_asset_map_lst = []
 
