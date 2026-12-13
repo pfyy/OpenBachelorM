@@ -6,8 +6,10 @@ from openbachelorm.const import get_last_res_version_windows
 def main():
     mgr = ManifestMerger(
         "chronosphere_win",
-        Resource("2.7.81", get_last_res_version_windows("2.7.81"), "Windows"),
+        Resource("2.8.01", get_last_res_version_windows("2.8.01"), "Windows"),
         [
+            Resource("2.7.91", get_last_res_version_windows("2.7.91"), "Windows"),
+            Resource("2.7.81", get_last_res_version_windows("2.7.81"), "Windows"),
             Resource("2.7.71", get_last_res_version_windows("2.7.71"), "Windows"),
             Resource("2.7.61", get_last_res_version_windows("2.7.61"), "Windows"),
             Resource("2.7.51", get_last_res_version_windows("2.7.51"), "Windows"),
