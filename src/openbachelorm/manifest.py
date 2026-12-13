@@ -291,6 +291,12 @@ def merge_special_anon_bundle(
             if data.m_Name.startswith("StageMixStoryRetro"):
                 continue
 
+            if data.m_Name.startswith("UICharacterSecretarySortFilterPanel"):
+                continue
+
+            if data.m_Name.startswith("HomeSecretary"):
+                continue
+
             delta_name_map[data.m_Name] = src_res_ver
 
             while i in dst_serialized_file.objects:
