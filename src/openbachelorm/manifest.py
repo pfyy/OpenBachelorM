@@ -433,6 +433,9 @@ class ManifestMerger:
             self.recursive_add_bundle(dep_on)
 
     def merge_single_src_res(self, src_res_manager: ManifestManager):
+        self.target_res.ensure_orig_mangled_ab_name_map()
+        src_res_manager.resource.ensure_orig_mangled_ab_name_map()
+
         for node in PreOrderIter(src_res_manager.asset_tree_root):
             if node.is_dir:
                 continue
