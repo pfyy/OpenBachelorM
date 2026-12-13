@@ -83,6 +83,10 @@ class KnownTable(StrEnum):
 
 def get_last_res_version_android(client_version: str) -> str:
     match client_version:
+        case "2.8.01":
+            return "26-12-04-09-48-45-58069949"
+        case "2.7.91":
+            return "26-11-13-06-37-23-89286612"
         case "2.7.81":
             return "26-10-22-14-02-11-51447808"
         case "2.7.71":
@@ -185,6 +189,10 @@ def get_last_res_version_android(client_version: str) -> str:
 
 def get_last_res_version_windows(client_version: str) -> str:
     match client_version:
+        case "2.8.01":
+            return "26-12-04-09-50-50-85827892"
+        case "2.7.91":
+            return "26-11-13-06-34-18-84612175"
         case "2.7.81":
             return "26-10-22-13-56-52-86025105"
         case "2.7.71":

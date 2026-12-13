@@ -1,3 +1,5 @@
+flatc --python --gen-onefile --gen-object-api -o src/openbachelorm/fbs_codegen/v2_8_01/ fbs/2.8.01/prts___levels.fbs
+flatc --python --gen-onefile --gen-object-api -o src/openbachelorm/fbs_codegen/v2_7_91/ fbs/2.7.91/prts___levels.fbs
 flatc --python --gen-onefile --gen-object-api -o src/openbachelorm/fbs_codegen/v2_7_81/ fbs/2.7.81/prts___levels.fbs
 flatc --python --gen-onefile --gen-object-api -o src/openbachelorm/fbs_codegen/v2_7_71/ fbs/2.7.71/prts___levels.fbs
 flatc --python --gen-onefile --gen-object-api -o src/openbachelorm/fbs_codegen/v2_7_61/ fbs/2.7.61/prts___levels.fbs

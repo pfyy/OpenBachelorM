@@ -52,6 +52,8 @@ def test_known_table():
     load_known_table("2.7.61", get_last_res_version_android("2.7.61"))
     load_known_table("2.7.71", get_last_res_version_android("2.7.71"))
     load_known_table("2.7.81", get_last_res_version_android("2.7.81"))
+    load_known_table("2.7.91", get_last_res_version_android("2.7.91"))
+    load_known_table("2.8.01", get_last_res_version_android("2.8.01"))
 
 
 def test_known_table_windows():
@@ -65,3 +67,5 @@ def test_known_table_windows():
     load_known_table("2.7.61", get_last_res_version_windows("2.7.61"), "Windows")
     load_known_table("2.7.71", get_last_res_version_windows("2.7.71"), "Windows")
     load_known_table("2.7.81", get_last_res_version_windows("2.7.81"), "Windows")
+    load_known_table("2.7.91", get_last_res_version_windows("2.7.91"), "Windows")
+    load_known_table("2.8.01", get_last_res_version_windows("2.8.01"), "Windows")

@@ -5,6 +5,12 @@ import json
 import flatbuffers
 import bson
 
+from .fbs_codegen.v2_8_01 import (
+    prts___levels_generated as prts___levels_v2_8_01,
+)
+from .fbs_codegen.v2_7_91 import (
+    prts___levels_generated as prts___levels_v2_7_91,
+)
 from .fbs_codegen.v2_7_81 import (
     prts___levels_generated as prts___levels_v2_7_81,
 )
@@ -88,6 +94,12 @@ from .helper import (
 
 def get_prts___levels(client_version: str):
     match client_version:
+        case "2.8.01":
+            return prts___levels_v2_8_01
+
+        case "2.7.91":
+            return prts___levels_v2_7_91
+
         case "2.7.81":
             return prts___levels_v2_7_81
 
@@ -198,6 +210,14 @@ def get_codegen_migrate_level_decorator_lst():
 
 def handle_obj_in_level(obj, prts___levels):
     if isinstance(obj, prts___levels.clz_Torappu_EnemyDatabase_AttributesDataT):
+        if hasattr(obj, "isolateImmune") and obj.isolateImmune is None:
+            obj.isolateImmune = (
+                prts___levels.clz_Torappu_Undefinable_1_System_Boolean_T()
+            )
+
+        if hasattr(obj, "blockVolume") and obj.blockVolume is None:
+            obj.blockVolume = prts___levels.clz_Torappu_Undefinable_1_System_Int32_T()
+
         if hasattr(obj, "groundBoundImmune") and obj.groundBoundImmune is None:
             obj.groundBoundImmune = (
                 prts___levels.clz_Torappu_Undefinable_1_System_Boolean_T()
