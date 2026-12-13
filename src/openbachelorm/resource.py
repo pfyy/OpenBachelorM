@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 import zipfile
 from zipfile import ZipFile
+import re
 
 import UnityPy
 from packaging.version import Version
@@ -428,3 +429,24 @@ class Resource:
 
     def register_foreign_asset(self, ab_name: str, ab_path: Path):
         self.foreign_asset_dict[ab_name] = ab_path
+
+    mangled_ab_name_reg = re.compile(r"^(.*)\.[0-9a-f]{6}\.ab")
+
+    def ensure_orig_mangled_ab_name_map(self):
+        if getattr(self, "orig_mangled_ab_name_inited", False):
+            return
+
+        self.orig_to_mangled_ab_name = {}
+        self.mangled_to_orig_ab_name = {}
+
+        for ab_info in self.hot_update_list["abInfos"]:
+            ab_name = ab_info["name"]
+
+            result = self.mangled_ab_name_reg.match(ab_name)
+            if result:
+                orig_name = f"{result.group(1)}.ab"
+
+                self.orig_to_mangled_ab_name[orig_name] = ab_name
+                self.mangled_to_orig_ab_name[ab_name] = orig_name
+
+        self.orig_mangled_ab_name_inited = True
